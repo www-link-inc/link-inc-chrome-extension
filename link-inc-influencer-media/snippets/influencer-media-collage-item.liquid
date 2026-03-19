@@ -1,0 +1,66 @@
+{%- comment -%}
+  Renders an influencer media item for desktop collage layout
+  Accepts:
+    - wrapper_id: {String} Unique wrapper ID
+    - url: {String} Media source URL
+    - type: {String} 'image' or 'video'
+    - previewImageUrl: {String} Video previewImageUrl image (optional)
+    - aspect_ratio: {Number} Aspect ratio percentage (optional)
+    - template_media_id: {String} Template media ID for video (optional)
+{%- endcomment -%}
+
+<div class="product-media-collage__item link-custom-item" data-media-id="{{ template_media_id | default: wrapper_id }}">
+  {%- if type == 'video' -%}
+    <div id="{{ wrapper_id }}" class="product-media-wrapper" data-media-id="{{ template_media_id | default: wrapper_id }}" tabindex="-1">
+      <deferred-media
+        class="product-media product-media--video product-media--frame video-section video-section--played"
+        data-video-type="external"
+        data-video-id=""
+        data-enable-video-looping="true"
+        data-autoplay="true"
+        style="padding-bottom: {{ aspect_ratio }}%"
+        loaded=""
+      >
+        <div class="product-media__poster img-fill">
+          <img src="{{ previewImageUrl }}" class="theme-img" height="auto" width="auto">
+        </div>
+        <template>
+          <video-component
+            class="has-video"
+            data-video-id="{{ template_media_id | default: wrapper_id }}"
+            data-autoplay="true"
+            data-background="true"
+            data-natural-width="true"
+          >
+            <video playsinline controls autoplay muted loop preload="metadata" preview="{{ previewImageUrl }}">
+              <source src="{{ url }}" type="video/mp4">
+            </video>
+          </video-component>
+        </template>
+        <video-component
+          class="has-video"
+          data-video-id="{{ template_media_id | default: wrapper_id }}"
+          data-autoplay="true"
+          data-background="true"
+          data-natural-width="true"
+        >
+          <video playsinline controls autoplay muted loop preload="metadata">
+            <source src="{{ url }}" type="video/mp4">
+            <img loading="lazy" hidden src="{{ previewImageUrl }}" height="auto" width="auto">
+          </video>
+        </video-component>
+      </deferred-media>
+    </div>
+  {%- else -%}
+    <a class="show-gallery" href="{{ url }}">
+      <div id="{{ wrapper_id }}" class="product-media-wrapper" data-media-id="{{ template_media_id | default: wrapper_id }}" tabindex="-1">
+        <div class="product-media product-media--image">
+          <div class="img-ar img-ar--contain" style="--aspect-ratio: {{ aspect_ratio }}">
+            <img src="{{ url }}" class="theme-img" width="auto" height="auto" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </a>
+  {%- endif -%}
+</div>
+

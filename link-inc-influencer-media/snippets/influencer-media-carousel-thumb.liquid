@@ -1,0 +1,25 @@
+{%- comment -%}
+  Renders an influencer media thumbnail for desktop carousel (Dawn theme)
+  Accepts:
+    - media_id: {String} Unique ID for the media item
+    - src: {String} Thumbnail source URL
+    - type: {String} 'image' or 'video'
+    - zoom_url: {String} Zoom URL for gallery view (optional)
+    - aspect_ratio: {Number} Aspect ratio percentage (optional)
+{%- endcomment -%}
+
+<li class="slider__item link-custom-item" data-media-id="{{ media_id }}">
+  <a class="thumbnail thumbnail--media-image" href="{{ zoom_url | default: src }}">
+    <div class="img-ar img-ar--contain" style="--aspect-ratio: 1">
+      <img
+        src="{{ url }}"
+        alt=""
+        width="auto"
+        height="auto"
+        sizes="65px"
+        class="theme-img"
+      >
+    </div>
+  </a>
+</li>
+

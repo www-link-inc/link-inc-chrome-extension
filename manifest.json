@@ -1,0 +1,20 @@
+{
+  "name": "Link.inc",
+  "description": "See how your webshop will behave with Link.inc",
+  "version": "1.0",
+  "manifest_version": 3,
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://www.link.inc/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["*://*.myshopify.com/products/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

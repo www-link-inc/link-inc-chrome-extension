@@ -1,0 +1,25 @@
+{%- comment -%}
+  Renders an influencer media thumbnail for desktop viewer/gallery
+  Accepts:
+    - src: {String} Thumbnail source URL
+    - media_id: {String} Unique ID for the media item
+    - zoom_url: {String} Zoom URL for larger image (optional)
+{%- endcomment -%}
+
+<button
+  class="gallery-viewer__thumb link-custom-item"
+  type="button"
+  data-custom="true"
+  data-media-id="{{ media_id }}"
+  {%- if zoom_url != blank -%}data-zoom-url="{{ zoom_url }}"{%- endif -%}
+  aria-label="View influencer media"
+>
+  <img
+    src="{{ url }}"
+    alt=""
+    loading="lazy"
+    width="80"
+    height="80"
+  >
+</button>
+

@@ -1,0 +1,27 @@
+{%- comment -%}
+  Renders an influencer media thumbnail for mobile carousel
+  Accepts:
+    - media_id: {String} Unique ID for the media item
+    - src: {String} Thumbnail source URL
+    - type: {String} 'image' or 'video'
+{%- endcomment -%}
+
+<li class="slider__item link-custom-item" data-media-id="{{ media_id }}" style="position: relative;">
+  <a href="{{ url }}" class="thumbnail thumbnail--media-image">
+    <div class="img-ar img-ar--contain" style="--aspect-ratio:1;">
+      <img class="theme-img" src="{{ url }}" alt="" height="80" width="80" />
+    </div>
+    {%- if type == 'video' -%}
+      <div class="thumbnail__badge">
+        <svg class="icon icon--full-color icon-video-badge-full-color" viewBox="0 0 26 26">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M1 25h24V1H1v24z"></path>
+          <path class="icon-video-badge-full-color-outline" d="M.5 25v.5h25V.5H.5V25z"></path>
+          <path class="icon-video-badge-full-color-element"
+            d="M9.718 6.72a1 1 0 0 0-1.518.855v10.736a1 1 0 0 0 1.562.827l8.35-5.677a1 1 0 0 0-.044-1.682l-8.35-5.06z"
+            opacity=".6"></path>
+        </svg>
+      </div>
+    {%- endif -%}
+  </a>
+</li>
+

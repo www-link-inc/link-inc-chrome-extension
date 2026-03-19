@@ -1,0 +1,109 @@
+{% schema %}
+{
+  "name": "Presented by",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "prefix_text",
+      "label": "Text before name",
+      "default": "Presented by"
+    },
+    {
+      "type": "text",
+      "id": "suffix_text",
+      "label": "Text after name",
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show influencer image",
+      "default": false
+    }
+  ]
+}
+{% endschema %}
+
+<div
+  id="linkinc-presented-by"
+  class="linkinc-presented-by"
+  data-product-id="{{ product.id }}"
+  data-prefix-text="{{ block.settings.prefix_text | escape }}"
+  data-suffix-text="{{ block.settings.suffix_text | escape }}"
+  data-show-image="{{ block.settings.show_image }}"
+  style="display:none;"
+></div>
+
+<script>
+  (async function() {
+    function waitForContainer(timeout = 2000) {
+      return new Promise((resolve) => {
+        const start = Date.now();
+        const id = setInterval(() => {
+          const el = document.getElementById("linkinc-presented-by");
+          if (el) { clearInterval(id); resolve(el); }
+          if (Date.now() - start > timeout) { clearInterval(id); resolve(null); }
+        }, 50);
+      });
+    }
+
+    const influencerId = (() => {
+      try { return new URLSearchParams(window.location.search).get("link_influencer"); }
+      catch { return null; }
+    })();
+    const isDesignMode = typeof window !== 'undefined' && window.Shopify && window.Shopify.designMode;
+    if (!influencerId && !isDesignMode) return;
+
+    const fetchInfluencerPromise = influencerId ? (async () => {
+      try {
+        const res = await fetch(`/apps/linkinc/?influencerId=${encodeURIComponent(influencerId)}`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('Proxy request failed: ' + res.status);
+        return await res.json();
+      } catch (e) {
+        console.error('[Link.inc] Error loading influencer:', e);
+        return null;
+      }
+    })() : Promise.resolve(isDesignMode ? { name: 'Alex Testing', image: null } : null);
+
+    const containerPromise = document.getElementById("linkinc-presented-by")
+      ? Promise.resolve(document.getElementById("linkinc-presented-by"))
+      : waitForContainer();
+
+    const [influencer, container] = await Promise.all([fetchInfluencerPromise, containerPromise]);
+    if (!influencer || !container) return;
+
+    const name = influencer.name;
+    const image = influencer.image;
+
+    const prefixText = container.dataset.prefixText || '';
+    const suffixText = container.dataset.suffixText || '';
+    const showImage = container.dataset.showImage === "true";
+
+    const combinedText = `${prefixText} ${name}${suffixText ? " " + suffixText : ""}`.trim();
+
+    let html = `<span class="linkinc-text">${combinedText}</span>`;
+
+    if (showImage && image) {
+      html = `
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="${image}" alt="${name}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+          <span class="linkinc-text">${combinedText}</span>
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
+    container.style.display = "block";
+  })();
+</script>
+
+<style>
+  #linkinc-presented-by .linkinc-text {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+</style>

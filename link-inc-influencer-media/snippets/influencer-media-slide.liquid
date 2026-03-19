@@ -1,0 +1,42 @@
+{%- comment -%}
+  Renders an influencer media slide for mobile carousel
+  Accepts:
+    - media_id: {String} Unique ID for the media item
+    - src: {String} Media source URL
+    - type: {String} 'image' or 'video'
+    - previewImageUrl: {String} Video previewImageUrl image (optional)
+    - aspect_ratio: {Number} Aspect ratio percentage (optional)
+    - alt: {String} Alt text for images (optional)
+{%- endcomment -%}
+
+{%- if type == 'video' -%}
+  <li class="slider__item custom-slide link-custom-item" data-media-id="{{ media_id }}">
+    <div class="product__media media">
+      <video
+        class="product__media-video"
+        data-media-id="{{ media_id }}"
+        {%- if previewImageUrl != blank -%}poster="{{ previewImageUrl }}"{%- endif -%}
+        playsinline
+        width="100%"
+        muted
+        loop
+      >
+        <source src="{{ url }}" type="video/mp4">
+      </video>
+    </div>
+  </li>
+{%- else -%}
+  <li class="slider__item custom-slide link-custom-item" data-media-id="{{ media_id }}">
+    <div class="product__media media">
+      <img
+        class="product__media-image"
+        src="{{ url }}"
+        alt="{{ alt | default: 'Influencer media' }}"
+        loading="lazy"
+        width="auto"
+        height="auto"
+      >
+    </div>
+  </li>
+{%- endif -%}
+

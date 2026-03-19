@@ -1,0 +1,257 @@
+{%- schema -%}
+{
+  "name": "Influencer product quote",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "placeholder_quote",
+      "label": "Placeholder quote (editor)",
+      "default": "I love this product — highly recommend!"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_name",
+      "label": "Placeholder name (editor)",
+      "default": "Alex Testing"
+    },
+    {
+      "type": "range",
+      "id": "quote_font_size_px",
+      "label": "Quote font size (px)",
+      "min": 8,
+      "max": 36,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "author_font_size_px",
+      "label": "Author font size (px)",
+      "min": 8,
+      "max": 36,
+      "step": 1,
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "author_spacing_px",
+      "label": "Space between text and author (px)",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show influencer image",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "place_between_images",
+      "label": "Place quote between gallery images (desktop collage)",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "insertion_index",
+      "label": "Insertion position (1 = first)",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "between_spacing_px",
+      "label": "Vertical padding inside collage (px)",
+      "min": 0,
+      "max": 64,
+      "step": 1,
+      "default": 16
+    }
+  ]
+}
+{%- endschema -%}
+
+<div
+  id="link-inc-influencer-quote"
+  class="link-inc-influencer-quote"
+  data-product-id="{{ product.id }}"
+  data-text-align="{{ block.settings.text_alignment }}"
+  data-placeholder-quote="{{ block.settings.placeholder_quote | escape }}"
+  data-placeholder-name="{{ block.settings.placeholder_name | escape }}"
+  data-quote-font-size="{{ block.settings.quote_font_size_px }}"
+  data-author-font-size="{{ block.settings.author_font_size_px }}"
+  data-author-spacing="{{ block.settings.author_spacing_px }}"
+  data-show-image="{{ block.settings.show_image }}"
+  data-place-between-images="{{ block.settings.place_between_images }}"
+  data-insertion-index="{{ block.settings.insertion_index }}"
+  data-between-spacing="{{ block.settings.between_spacing_px }}"
+  style="display:none;"
+></div>
+
+<script>
+  (async function() {
+    function waitForContainer(timeout = 2000) {
+      return new Promise((resolve) => {
+        const start = Date.now();
+        const id = setInterval(() => {
+          const el = document.getElementById("link-inc-influencer-quote");
+          if (el) { clearInterval(id); resolve(el); }
+          if (Date.now() - start > timeout) { clearInterval(id); resolve(null); }
+        }, 50);
+      });
+    }
+
+    const influencerId = (() => {
+      try { return new URLSearchParams(window.location.search).get("link_influencer"); }
+      catch { return null; }
+    })();
+    const isDesignMode = typeof window !== 'undefined' && window.Shopify && window.Shopify.designMode;
+
+    const containerPromise = document.getElementById("link-inc-influencer-quote")
+      ? Promise.resolve(document.getElementById("link-inc-influencer-quote"))
+      : waitForContainer();
+
+    const fetchInfluencerPromise = influencerId ? (async () => {
+      try {
+        const res = await fetch(`/apps/linkinc/?influencerId=${encodeURIComponent(influencerId)}`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('Proxy request failed: ' + res.status);
+        return await res.json();
+      } catch (e) {
+        console.error('[Link.inc] Error loading influencer:', e);
+        return null;
+      }
+    })() : Promise.resolve(null);
+
+    const [container, influencer] = await Promise.all([containerPromise, fetchInfluencerPromise]);
+    if (!container) return;
+
+    const align = container.dataset.textAlign || 'left';
+    const quoteFontSizePx = parseInt(container.dataset.quoteFontSize, 10) || 15;
+    const authorFontSizePx = parseInt(container.dataset.authorFontSize, 10) || 15;
+    const authorSpacingPx = parseInt(container.dataset.authorSpacing, 10) || 4;
+    const placeholderQuote = container.dataset.placeholderQuote || 'I love this product — highly recommend!';
+    const placeholderName = container.dataset.placeholderName || 'Alex Testing';
+    const showImage = container.dataset.showImage === 'true';
+
+    const quote = influencer && influencer.product && influencer.product.quoteProduct
+      ? influencer.product.quoteProduct
+      : (isDesignMode ? placeholderQuote : null);
+    const name = influencer && influencer.name
+      ? influencer.name
+      : (isDesignMode ? placeholderName : null);
+
+    if (!quote || !name) return;
+
+    const image = influencer && influencer.image;
+    const quoteHtml = `
+        <p class="link-inc-quote-text" style="margin:0; font-size:${quoteFontSizePx}px;">"${quote.replace(/"/g, '')}"</p>
+        <p class="link-inc-quote-author" style="font-size:${authorFontSizePx}px;margin-top:${authorSpacingPx}px;">- ${name}</p>
+    `;
+    const baseHtml = showImage && image ? `
+      <div style="margin:0; text-align:${align};">
+        <div style="display:flex; align-items:flex-start; gap:12px;">
+          <img src="${image}" alt="${name}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;flex:0 0 auto;" />
+          <div style="flex:1;">${quoteHtml}</div>
+        </div>
+      </div>
+    ` : `
+      <div style="margin:0; text-align:${align};">${quoteHtml}</div>
+    `;
+
+    const wantBetween = container.dataset.placeBetweenImages === 'true';
+    const insertionIndex = parseInt(container.dataset.insertionIndex || '3', 10);
+    const betweenSpacing = parseInt(container.dataset.betweenSpacing || '16', 10);
+
+    function findCollageParent() {
+      // Collage container variants
+      return document.querySelector('.product-media-collage.desktop-only') ||
+             document.querySelector('.product-media-collage .desktop-only');
+    }
+
+    function allowedLayoutExists() {
+      // For this feature we only inject into collage style layouts
+      const collage = findCollageParent();
+      if (!collage) return false;
+      // Style 2 check optional – treat both as allowed
+      return true;
+    }
+
+    async function waitForCustomItems(timeout = 3000) {
+      const start = Date.now();
+      return new Promise((resolve) => {
+        const id = setInterval(() => {
+          const collage = findCollageParent();
+          if (collage) {
+            const hasCustom = collage.querySelector('.link-custom-item');
+            if (hasCustom) { clearInterval(id); resolve(collage); return; }
+          }
+          if (Date.now() - start > timeout) { clearInterval(id); resolve(null); }
+        }, 50);
+      });
+    }
+
+    async function attemptInsertion() {
+      if (!wantBetween) return false;
+      // Desktop only (avoid mobile insertion)
+      const isDesktop = window.matchMedia ? window.matchMedia('(min-width: 768px)').matches : true;
+      if (!isDesktop) return false;
+      if (!allowedLayoutExists()) return false;
+      const collage = await waitForCustomItems();
+      if (!collage) return false;
+      if (collage.querySelector('.link-inc-quote-item')) return true; // already inserted
+
+      const children = Array.from(collage.children);
+      const idx = Math.max(1, Math.min(insertionIndex, children.length + 1)); // append if overflow
+      const quoteNode = document.createElement('div');
+      quoteNode.className = 'link-inc-quote-item';
+      quoteNode.style.cssText = 'flex:0 0 100%;margin-left: 20px;padding:' + betweenSpacing + 'px 0;text-align:' + align + ';';
+      quoteNode.innerHTML = baseHtml;
+      if (idx > children.length) {
+        collage.appendChild(quoteNode);
+      } else {
+        collage.insertBefore(quoteNode, children[idx - 1]);
+      }
+      return true;
+    }
+
+    const inserted = await attemptInsertion();
+    if (!inserted) {
+      // Fallback: original placement
+      container.innerHTML = baseHtml;
+      container.style.display = 'block';
+    } else {
+      // Keep original container hidden to avoid duplicate display
+      container.style.display = 'none';
+    }
+  })();
+</script>
+
+<style>
+  #link-inc-influencer-quote .link-inc-quote-text {
+    line-height: 1.5;
+    font-style: italic;
+  }
+  #link-inc-influencer-quote .link-inc-quote-author {
+    opacity: 0.85;
+  }
+</style>

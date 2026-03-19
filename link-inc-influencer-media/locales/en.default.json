@@ -1,0 +1,8 @@
+{
+  "blocks": {
+    "linkinc_influencer_media": {
+      "name": "Link.inc Influencer Media",
+      "description": "Show influencer images & videos for specific users"
+    }
+  }
+}

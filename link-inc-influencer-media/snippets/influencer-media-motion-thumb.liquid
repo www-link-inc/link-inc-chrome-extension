@@ -1,0 +1,36 @@
+{%- comment -%}
+  Renders an influencer media thumbnail for Motion theme (Archetype)
+  Accepts:
+    - index: {String} Numeric index matching the corresponding slide data-index
+    - media_id: {String} Unique ID used as data-id on the anchor
+    - url: {String} Full-size URL (used as href on the anchor)
+    - thumb_url: {String} Thumbnail image source URL
+    - type: {String} 'image' or 'video'
+    - aspect_ratio_pct: {Number} Padding-bottom percentage for aspect-ratio box (optional, default 140)
+    - alt: {String} Alt text (optional)
+{%- endcomment -%}
+
+<div class="product__thumb-item link-custom-item" data-index="{{ index }}">
+  <a href="{{ url }}" data-product-thumb="" class="product__thumb js-no-transition" data-index="{{ index }}" data-id="{{ media_id }}">
+    <div class="image-wrap image-wrap__thumbnail loaded" style="height: 0; padding-bottom: {{ aspect_ratio_pct | default: 100 }}%;">
+      {%- if type == 'video' -%}
+        <span class="product__thumb-icon">
+          <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-play" viewBox="18.24 17.35 24.52 28.3">
+            <path fill="#323232" d="M22.1 19.151v25.5l20.4-13.489-20.4-12.011z"></path>
+          </svg>
+        </span>
+      {%- endif -%}
+      <image-element data-aos="image-fade-in" data-aos-offset="150">
+        <img
+          src="{{ thumb_url | default: url }}"
+          alt="{{ alt | default: '' }}"
+          width="540"
+          height="540"
+          loading="eager"
+          class="appear-delay-{{ index }} image-element"
+          sizes="(min-width: 769px) 80px, 100vw"
+        >
+      </image-element>
+    </div>
+  </a>
+</div>
